@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavis Masala – Homemade Masala Products</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <img src="https://i.ibb.co/8nBdKdyy/Screenshot-2026-05-04-195040.png" alt="Kavis Masala Logo">
+    <span class="brand-name">Kavis Masala</span>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search products...">
+  </div>
+  <div class="nav-icons">
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#" onclick="showPage('products')">Products</a>
+    <a href="/track.html">Track Order</a>
+    <a href="#" id="cart-icon">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">0</span>
+    </a>
+  </div>
+</header>
+
+<!-- HOME PAGE -->
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Welcome to <span>Kavis Masala</span></h1>
+      <p class="hero-subtext">Pure homemade masala products made with traditional recipes and authentic taste. Straight from Kanchipuram to your kitchen.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="shop-btn" onclick="showPage('products')">Shop Now</button>
+        <a href="/track.html" style="display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border:2px solid var(--primary);color:var(--primary);border-radius:30px;text-decoration:none;font-weight:600;font-size:1rem;transition:.2s;background:white">
+          <i class="fas fa-map-marker-alt"></i>Track Order
+        </a>
+      </div>
+    </div>
+    <img src="https://i.ibb.co/bRM5nf2s/all-masala-items.jpg" alt="Kavis Masala Products">
+  </div>
+
+  <div class="category-filter">
+    <button class="filter-btn active" data-filter="all" onclick="showAllProducts()">All Products</button>
+    <button class="filter-btn" data-filter="podi-varieties" onclick="filterProducts('podi-varieties')">Podi Varieties</button>
+    <button class="filter-btn" data-filter="masala varieties" onclick="filterProducts('masala varieties')">Masala</button>
+    <button class="filter-btn" data-filter="pickle" onclick="filterProducts('pickle')">Pickles</button>
+    <button class="filter-btn" data-filter="healthmix" onclick="filterProducts('healthmix')">Health Mix</button>
+    <button class="filter-btn" data-filter="rice-mixes" onclick="filterProducts('rice-mixes')">Rice Mixes</button>
+    <button class="filter-btn" data-filter="vadagam" onclick="filterProducts('vadagam')">Vadagam</button>
+  </div>
+
+  <h2 class="title">TRENDING NOW</h2>
+  <div class="product-grid">
+    <div class="product-card" data-category="podi-varieties rice-mixes">
+      <img src="https://i.ibb.co/tyjNS9k/Screenshot-2026-05-04-205517.png" alt="Andhra Kaara Paruppu Podi">
+      <div class="product-card-body"><span class="category-tag">Podi Varieties</span><h3>Andhra Kaara Paruppu Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div>
+    </div>
+    <div class="product-card" data-category="podi-varieties rice-mixes">
+      <img src="https://i.ibb.co/4R1RR9yV/Screenshot-2026-05-04-204824.png" alt="Idli Podi">
+      <div class="product-card-body"><span class="category-tag">Podi Varieties</span><h3>Idli Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div>
+    </div>
+    <div class="product-card" data-category="healthmix">
+      <img src="https://i.ibb.co/p6VJ4kdj/Screenshot-2026-05-04-205804.png" alt="Health Mix">
+      <div class="product-card-body"><span class="category-tag">Health Mix</span><h3>Health Mix</h3><p class="price">₹210</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div>
+    </div>
+    <div class="product-card" data-category="pickle">
+      <img src="https://i.ibb.co/bRsHgymT/Screenshot-2026-05-04-205651.png" alt="Lemon Pickle">
+      <div class="product-card-body"><span class="category-tag">Pickle</span><h3>Lemon Pickle</h3><p class="price">₹100</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS PAGE -->
+<section id="products" class="page">
+  <h2 class="title">ALL PRODUCTS</h2>
+  <div class="category-filter">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="podi-varieties">Podi Varieties</button>
+    <button class="filter-btn" data-filter="masala varieties">Masala</button>
+    <button class="filter-btn" data-filter="pickle">Pickles</button>
+    <button class="filter-btn" data-filter="healthmix">Health Mix</button>
+    <button class="filter-btn" data-filter="rice-mixes">Rice Mixes</button>
+    <button class="filter-btn" data-filter="vadagam">Vadagam</button>
+  </div>
+  <div class="product-grid">
+    <div class="product-card" data-category="podi-varieties rice-mixes"><img src="https://i.ibb.co/4R1RR9yV/Screenshot-2026-05-04-204824.png" alt="Idli Podi"><div class="product-card-body"><span class="category-tag">Podi Varieties</span><h3>Idli Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="podi-varieties rice-mixes"><img src="https://i.ibb.co/tyjNS9k/Screenshot-2026-05-04-205517.png" alt="Andhra Kaara Paruppu Podi"><div class="product-card-body"><span class="category-tag">Podi Varieties</span><h3>Andhra Kaara Paruppu Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="masala varieties"><img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" alt="Garam Masala"><div class="product-card-body"><span class="category-tag">Masala</span><h3>Garam Masala</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="healthmix"><img src="https://i.ibb.co/p6VJ4kdj/Screenshot-2026-05-04-205804.png" alt="Health Mix"><div class="product-card-body"><span class="category-tag">Health Mix</span><h3>Health Mix</h3><p class="price">₹210</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="pickle"><img src="https://i.ibb.co/bRsHgymT/Screenshot-2026-05-04-205651.png" alt="Lemon Pickle"><div class="product-card-body"><span class="category-tag">Pickle</span><h3>Lemon Pickle</h3><p class="price">₹100</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="pickle"><img src="https://i.ibb.co/twfkyr7q/Screenshot-2026-05-31-112942.png" alt="Garlic Pickle"><div class="product-card-body"><span class="category-tag">Pickle</span><h3>Garlic Pickle</h3><p class="price">₹150</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="vadagam"><img src="https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?w=400" alt="Thalippu Vadagam"><div class="product-card-body"><span class="category-tag">Vadagam</span><h3>Thalippu Vadagam</h3><p class="price">₹100</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="podi-varieties rice-mixes"><img src="https://i.ibb.co/yFkLRyKG/Screenshot-2026-05-04-205940.png" alt="Karuvepillai Podi"><div class="product-card-body"><span class="category-tag">Podi Varieties</span><h3>Karuvepillai Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="podi-varieties rice-mixes"><img src="https://i.ibb.co/v65PvwpF/Screenshot-2026-05-27-211210.png" alt="Mudakathan Podi"><div class="product-card-body"><span class="category-tag">Podi Varieties</span><h3>Mudakathan Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="masala varieties"><img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" alt="Kuzhambu Milagai Podi"><div class="product-card-body"><span class="category-tag">Masala</span><h3>Kuzhambu Milagai Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="masala varieties"><img src="https://i.ibb.co/hJD2YbKW/Screenshot-2026-05-27-210622.png" alt="Vathakuzhambu Mix"><div class="product-card-body"><span class="category-tag">Masala</span><h3>Vathakuzhambu Mix</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="masala varieties"><img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" alt="Turmeric Podi"><div class="product-card-body"><span class="category-tag">Masala</span><h3>Turmeric Podi</h3><p class="price">₹100</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+    <div class="product-card" data-category="masala varieties"><img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400" alt="Rasa Podi"><div class="product-card-body"><span class="category-tag">Masala</span><h3>Rasa Podi</h3><p class="price">₹110</p><div class="quantity-box"><button class="qty-minus">−</button><input type="number" value="1" min="1" class="qty-input"><button class="qty-plus">+</button></div><div class="card-buttons"><button class="add-to-cart">Add to Cart</button><button class="buy-now">Buy Now</button></div></div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-box">
+      <h2>About Us</h2>
+      <p>Kavis Masala provides authentic homemade masala products, podi varieties and healthy traditional foods.</p>
+      <p class="footer-contact"><i class="fas fa-location-dot"></i> Kanchipuram, Tamil Nadu</p>
+      <p class="footer-contact"><i class="fas fa-phone"></i> +91 9790060710</p>
+      <p class="footer-contact"><i class="fas fa-envelope"></i> kavismasala@gmail.com</p>
+    </div>
+    <div class="footer-box">
+      <h2>Our Products</h2>
+      <a href="#" onclick="showAllProducts()">All Products</a>
+      <a href="#" onclick="filterProducts('masala varieties')">Masala Varieties</a>
+      <a href="#" onclick="filterProducts('healthmix')">Health Mix</a>
+      <a href="#" onclick="filterProducts('podi-varieties')">Podi Varieties</a>
+      <a href="#" onclick="filterProducts('pickle')">Pickles</a>
+      <a href="#" onclick="filterProducts('vadagam')">Vadagam</a>
+    </div>
+    <div class="footer-box">
+      <h2>Quick Links</h2>
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('products')">Products</a>
+      <a href="/track.html">Track My Order</a>
+      <a href="#" onclick="openCart()">Cart</a>
+      <a href="/admin.html">Admin Dashboard</a>
+    </div>
+    <div class="footer-box">
+      <h2>Follow Us</h2>
+      <div class="social-links">
+        <a href="https://instagram.com/kavis_masala" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://wa.me/919790060710" target="_blank"><i class="fab fa-whatsapp"></i></a>
+      </div>
+      <p style="font-size:.85rem;color:rgba(255,255,255,.6);margin-top:8px">Instagram: @kavis_masala</p>
+      <p style="font-size:.85rem;color:rgba(255,255,255,.6)">Contact: +91 9790060710</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Kavis Masala | All Rights Reserved</div>
+</footer>
+
+<div id="overlay"></div>
+
+<!-- CART PANEL -->
+<div id="cart-panel" class="cart-panel">
+  <div class="cart-header">
+    <h2><i class="fas fa-shopping-cart" style="margin-right:8px"></i>Your Cart</h2>
+    <button id="close-cart">✖</button>
+  </div>
+  <div id="cart-items"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row">
+      <span>Total</span>
+      <span class="cart-total-amount">₹<span id="cart-total">0</span></span>
+    </div>
+    <input type="text" id="customerName" placeholder="Your Name *">
+    <input type="tel" id="customerPhone" placeholder="Phone Number *">
+    <textarea id="customerAddress" placeholder="Delivery Address *"></textarea>
+
+    <!-- PAYMENT METHOD -->
+    <div style="margin-bottom:12px">
+      <div style="font-size:.8rem;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">Payment Method</div>
+      <div id="paymentOptions"></div>
+      <div id="upiInstructionBox" style="display:none;background:#f0fdf4;border:1.5px solid #22c55e;border-radius:8px;padding:12px;margin-top:8px;font-size:.85rem"></div>
+    </div>
+
+    <button class="place-order-btn" id="checkoutBtn" onclick="placeOrder()">
+      <i class="fas fa-check-circle" style="margin-right:6px"></i>Place Order
+    </button>
+    <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">
+      <i class="fab fa-whatsapp"></i>Order via WhatsApp
+    </button>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS MODAL -->
+<div id="orderSuccessModal" class="order-success-modal">
+  <div class="order-success-content">
+    <div class="order-success-icon">✅</div>
+    <h2>Order Placed!</h2>
+    <div class="order-id-badge" id="successOrderId"></div>
+    <p>Your order is confirmed. The shop owner has been notified on WhatsApp. We'll contact you to confirm delivery.</p>
+    <div style="display:flex;gap:10px;flex-direction:column">
+      <a id="trackOrderLink" href="/track.html" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;background:var(--primary);color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:.95rem">
+        <i class="fas fa-map-marker-alt"></i>Track This Order
+      </a>
+      <button class="ok-btn" onclick="closeOrderSuccess()">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div id="productModal" class="product-modal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal()">×</span>
+    <img id="modalImg" src="" alt="">
+    <div class="modal-body">
+      <h2 id="modalTitle"></h2>
+      <p class="price" id="modalPrice"></p>
+      <p>Traditional homemade masala product with authentic taste and premium quality. Made fresh in Kanchipuram, Tamil Nadu.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Statistics – Kavis Masala</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--primary:#c0392b;--primary-dark:#96281b;--accent:#e67e22;--green:#27ae60;--blue:#3498db;--purple:#8e44ad;--bg:#f5f6fa;--card:#fff;--text:#2c2c2c;--text-light:#666;--border:#e0e0e0;--radius:12px}
+    body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    .topbar{background:linear-gradient(135deg,#1a0a00,#3d1200);color:#fff;padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+    .topbar-left{display:flex;align-items:center;gap:12px}
+    .topbar-logo{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.2)}
+    .topbar-title{font-size:1.2rem;font-weight:700}
+    .topbar-sub{font-size:.78rem;opacity:.6}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .nav-btn{color:rgba(255,255,255,.8);text-decoration:none;font-size:.88rem;display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(255,255,255,.1);border-radius:8px;transition:.2s}
+    .nav-btn:hover{background:rgba(255,255,255,.2)}
+    .container{max-width:1200px;margin:0 auto;padding:28px 24px}
+
+    .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+    .page-title{font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:10px}
+    .page-title i{color:var(--primary)}
+    .refresh-btn{display:flex;align-items:center;gap:6px;padding:9px 18px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;transition:.2s}
+    .refresh-btn:hover{opacity:.9}
+    .refresh-btn.loading i{animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* PERIOD TABS */
+    .period-tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+    .period-tab{padding:8px 18px;border:1.5px solid var(--border);background:#fff;border-radius:20px;font-size:.85rem;font-weight:500;cursor:pointer;transition:.2s}
+    .period-tab:hover,.period-tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+    /* SUMMARY CARDS */
+    .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+    .summary-card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid var(--border);display:flex;align-items:center;gap:16px}
+    .summary-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+    .summary-icon.red{background:rgba(192,57,43,.1);color:var(--primary)}
+    .summary-icon.green{background:rgba(39,174,96,.1);color:var(--green)}
+    .summary-icon.blue{background:rgba(52,152,219,.1);color:var(--blue)}
+    .summary-icon.orange{background:rgba(230,126,34,.1);color:var(--accent)}
+    .summary-icon.purple{background:rgba(142,68,173,.1);color:var(--purple)}
+    .summary-val{font-size:1.7rem;font-weight:800;line-height:1}
+    .summary-label{font-size:.78rem;color:var(--text-light);margin-top:3px}
+    .summary-sub{font-size:.72rem;color:var(--primary);margin-top:2px;font-weight:600}
+
+    /* GRID LAYOUT */
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px}
+    @media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+    /* STAT CARD */
+    .stat-card{background:var(--card);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid var(--border);overflow:hidden}
+    .stat-card-header{padding:16px 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:8px}
+    .stat-card-header i{color:var(--primary)}
+    .stat-card-body{padding:18px 20px}
+
+    /* BAR ROWS */
+    .bar-row{margin-bottom:14px}
+    .bar-row:last-child{margin-bottom:0}
+    .bar-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:.85rem}
+    .bar-label{font-weight:600;color:var(--text)}
+    .bar-count{font-weight:700;color:var(--primary)}
+    .bar-track{height:10px;background:#f0f0f0;border-radius:10px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:10px;transition:width .6s ease;min-width:4px}
+    .bar-fill.red{background:linear-gradient(to right,var(--primary),#e74c3c)}
+    .bar-fill.green{background:linear-gradient(to right,#27ae60,#2ecc71)}
+    .bar-fill.orange{background:linear-gradient(to right,#e67e22,#f39c12)}
+    .bar-fill.blue{background:linear-gradient(to right,#2980b9,#3498db)}
+    .bar-fill.purple{background:linear-gradient(to right,#8e44ad,#9b59b6)}
+    .bar-fill.teal{background:linear-gradient(to right,#16a085,#1abc9c)}
+    .bar-sub{font-size:.74rem;color:var(--text-light);margin-top:3px}
+
+    /* TREND CHART */
+    .trend-wrap{overflow-x:auto;padding-bottom:4px}
+    .trend-bars{display:flex;align-items:flex-end;gap:5px;height:120px;padding:0 4px}
+    .trend-col{flex:1;min-width:24px;display:flex;flex-direction:column;align-items:center;gap:3px}
+    .trend-bar{width:100%;border-radius:4px 4px 0 0;transition:height .4s ease;cursor:pointer;position:relative;min-height:4px}
+    .trend-bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#333;color:#fff;font-size:.68rem;padding:3px 7px;border-radius:4px;white-space:nowrap;z-index:10}
+    .trend-date{font-size:.62rem;color:var(--text-light);text-align:center;white-space:nowrap;transform:rotate(-35deg);transform-origin:top center;margin-top:6px;display:block;width:32px}
+    .trend-empty{text-align:center;padding:32px 0;color:var(--text-light);font-size:.85rem}
+
+    /* TOP PRODUCTS */
+    .product-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f5f5f5}
+    .product-row:last-child{border-bottom:none}
+    .product-rank{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .product-rank.gold{background:#f1c40f;color:#333}
+    .product-rank.silver{background:#bdc3c7;color:#333}
+    .product-rank.bronze{background:#e67e22;color:#fff}
+    .product-name{flex:1;font-weight:600;font-size:.9rem}
+    .product-qty{font-size:.8rem;color:var(--text-light)}
+    .product-rev{font-weight:700;color:var(--primary);font-size:.88rem;white-space:nowrap}
+
+    /* DELIVERY RATE */
+    .rate-circle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+    .donut-wrap{position:relative;width:110px;height:110px;margin:0 auto 12px}
+    .donut-svg{transform:rotate(-90deg)}
+    .donut-bg{fill:none;stroke:#f0f0f0;stroke-width:12}
+    .donut-fill{fill:none;stroke:var(--green);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+    .donut-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .donut-pct{font-size:1.3rem;font-weight:800;color:var(--text)}
+    .donut-sub{font-size:.68rem;color:var(--text-light)}
+    .rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+    .rate-item{text-align:center;padding:8px;background:#f8f9fa;border-radius:8px}
+    .rate-item-val{font-size:1rem;font-weight:700;color:var(--primary)}
+    .rate-item-label{font-size:.7rem;color:var(--text-light);margin-top:2px}
+
+    .spinner{width:32px;height:32px;border:3px solid #eee;border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;margin:40px auto;display:block}
+    .error-msg{text-align:center;padding:40px;color:var(--text-light)}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <img class="topbar-logo" src="https://i.ibb.co/8nBdKdyy/Screenshot-2026-05-04-195040.png" alt="Logo">
+    <div>
+      <div class="topbar-title">Kavis Masala</div>
+      <div class="topbar-sub">Order Statistics</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a href="/admin.html" class="nav-btn"><i class="fas fa-list"></i> Orders</a>
+    <a href="/" class="nav-btn"><i class="fas fa-store"></i> Store</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="page-header">
+    <div class="page-title"><i class="fas fa-chart-bar"></i> Order Statistics</div>
+    <button class="refresh-btn" id="refreshBtn" onclick="loadStats()"><i class="fas fa-sync-alt"></i> Refresh</button>
+  </div>
+
+  <div id="statsContent"><div class="spinner"></div></div>
+
+</div>
+
+<script>
+let statsData = null;
+
+async function loadStats() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('loading');
+  try {
+    const res = await fetch('/api/orders/stats');
+    if (!res.ok) throw new Error('Failed');
+    statsData = await res.json();
+    render();
+  } catch(err) {
+    document.getElementById('statsContent').innerHTML = `<div class="error-msg"><i class="fas fa-exclamation-circle" style="font-size:2rem;opacity:.3;display:block;margin-bottom:12px"></i>Failed to load statistics. <a href="#" onclick="loadStats()">Try again</a></div>`;
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+function render() {
+  const s = statsData;
+  const t = s.totals;
+
+  const byStatus = s.byStatus || {};
+  const byPayment = s.byPayment || {};
+  const topProducts = s.topProducts || [];
+  const trend = s.trend || [];
+
+  // Delivery rate
+  const delivered = byStatus['Delivered'] || 0;
+  const cancelled = byStatus['Cancelled'] || 0;
+  const deliveryRate = t.all > 0 ? Math.round((delivered / t.all) * 100) : 0;
+  const circumference = 2 * Math.PI * 44;
+  const dashLen = (deliveryRate / 100) * circumference;
+
+  // Status bar data
+  const statusColors = {
+    Pending:'orange', Confirmed:'blue', Packed:'purple',
+    Shipped:'teal', Delivered:'green', Cancelled:'red'
+  };
+  const statusOrder = ['Pending','Confirmed','Packed','Shipped','Delivered','Cancelled'];
+  const maxStatus = Math.max(...Object.values(byStatus), 1);
+
+  // Payment bar data
+  const paymentColors = { COD:'orange', UPI:'green', Razorpay:'blue' };
+  const maxPayment = Math.max(...Object.values(byPayment).map(p => p.count), 1);
+
+  // Trend chart
+  const maxTrend = Math.max(...trend.map(d => d.orders), 1);
+
+  const trendBars = trend.map(d => {
+    const h = Math.round((d.orders / maxTrend) * 90) || 2;
+    const bg = d.orders > 0 ? 'var(--primary)' : '#e0e0e0';
+    return `<div class="trend-col">
+      <div class="trend-bar" style="height:${h}px;background:${bg}" data-tip="${d.date}: ${d.orders} order${d.orders !== 1 ? 's' : ''}, ₹${(d.revenue||0).toLocaleString('en-IN')}"></div>
+      <span class="trend-date">${d.date}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('statsContent').innerHTML = `
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-icon red"><i class="fas fa-receipt"></i></div>
+        <div><div class="summary-val">${t.all}</div><div class="summary-label">Total Orders</div><div class="summary-sub">All time</div></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon green"><i class="fas fa-rupee-sign"></i></div>
+        <div><div class="summary-val">₹${(t.revenue||0).toLocaleString('en-IN')}</div><div class="summary-label">Total Revenue</div><div class="summary-sub">Excl. cancelled</div></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon blue"><i class="fas fa-calendar-day"></i></div>
+        <div><div class="summary-val">${t.today}</div><div class="summary-label">Today's Orders</div><div class="summary-sub">${t.week} this week</div></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon orange"><i class="fas fa-calendar-alt"></i></div>
+        <div><div class="summary-val">${t.month}</div><div class="summary-label">This Month</div><div class="summary-sub">${t.week} this week</div></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon purple"><i class="fas fa-chart-line"></i></div>
+        <div><div class="summary-val">₹${(t.avgOrder||0).toLocaleString('en-IN')}</div><div class="summary-label">Avg. Order Value</div><div class="summary-sub">Per active order</div></div>
+      </div>
+    </div>
+
+    <!-- 14-DAY TREND -->
+    <div class="stat-card" style="margin-bottom:18px">
+      <div class="stat-card-header"><i class="fas fa-chart-bar"></i> Orders – Last 14 Days</div>
+      <div class="stat-card-body">
+        ${trend.some(d => d.orders > 0)
+          ? `<div class="trend-wrap"><div class="trend-bars">${trendBars}</div></div>`
+          : '<div class="trend-empty">No orders in the last 14 days yet.</div>'}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- ORDER STATUS BREAKDOWN -->
+      <div class="stat-card">
+        <div class="stat-card-header"><i class="fas fa-layer-group"></i> Order Status Breakdown</div>
+        <div class="stat-card-body">
+          ${statusOrder.map(s => {
+            const count = byStatus[s] || 0;
+            const pct = Math.round((count / maxStatus) * 100);
+            const color = statusColors[s] || 'blue';
+            return `<div class="bar-row">
+              <div class="bar-meta"><span class="bar-label">${s}</span><span class="bar-count">${count}</span></div>
+              <div class="bar-track"><div class="bar-fill ${color}" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- DELIVERY RATE -->
+      <div class="stat-card">
+        <div class="stat-card-header"><i class="fas fa-truck"></i> Delivery Performance</div>
+        <div class="stat-card-body" style="display:flex;flex-direction:column;align-items:center;gap:16px">
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
+              <circle class="donut-bg" cx="55" cy="55" r="44"/>
+              <circle class="donut-fill" cx="55" cy="55" r="44"
+                stroke-dasharray="${dashLen} ${circumference}"
+                stroke-dashoffset="0"/>
+            </svg>
+            <div class="donut-text">
+              <span class="donut-pct">${deliveryRate}%</span>
+              <span class="donut-sub">Delivered</span>
+            </div>
+          </div>
+          <div class="rate-grid">
+            <div class="rate-item"><div class="rate-item-val" style="color:var(--green)">${byStatus['Delivered']||0}</div><div class="rate-item-label">Delivered</div></div>
+            <div class="rate-item"><div class="rate-item-val" style="color:#e74c3c">${byStatus['Cancelled']||0}</div><div class="rate-item-label">Cancelled</div></div>
+            <div class="rate-item"><div class="rate-item-val" style="color:var(--accent)">${byStatus['Pending']||0}</div><div class="rate-item-label">Pending</div></div>
+            <div class="rate-item"><div class="rate-item-val" style="color:var(--blue)">${(byStatus['Shipped']||0)+(byStatus['Packed']||0)}</div><div class="rate-item-label">In Transit</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- TOP PRODUCTS -->
+      <div class="stat-card">
+        <div class="stat-card-header"><i class="fas fa-trophy"></i> Top Selling Products</div>
+        <div class="stat-card-body">
+          ${topProducts.length === 0
+            ? '<p style="color:var(--text-light);font-size:.88rem;text-align:center;padding:20px 0">No product data yet.</p>'
+            : topProducts.map((p, i) => {
+                const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+                return `<div class="product-row">
+                  <div class="product-rank ${rankClass}">${i+1}</div>
+                  <div class="product-name">${p.name}</div>
+                  <div class="product-qty">${p.qty} sold</div>
+                  <div class="product-rev">₹${(p.revenue||0).toLocaleString('en-IN')}</div>
+                </div>`;
+              }).join('')}
+        </div>
+      </div>
+
+      <!-- PAYMENT METHOD BREAKDOWN -->
+      <div class="stat-card">
+        <div class="stat-card-header"><i class="fas fa-wallet"></i> Payment Methods</div>
+        <div class="stat-card-body">
+          ${Object.keys(byPayment).length === 0
+            ? '<p style="color:var(--text-light);font-size:.88rem;text-align:center;padding:20px 0">No payment data yet.</p>'
+            : Object.entries(byPayment).map(([pm, v]) => {
+                const pct = Math.round((v.count / maxPayment) * 100);
+                const color = paymentColors[pm] || 'blue';
+                return `<div class="bar-row">
+                  <div class="bar-meta"><span class="bar-label">${pm}</span><span class="bar-count">${v.count} orders</span></div>
+                  <div class="bar-track"><div class="bar-fill ${color}" style="width:${pct}%"></div></div>
+                  <div class="bar-sub">Revenue: ₹${(v.revenue||0).toLocaleString('en-IN')}</div>
+                </div>`;
+              }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+loadStats();
+setInterval(loadStats, 60000);
+</script>
+</body>
+</html>

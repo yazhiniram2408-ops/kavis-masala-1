@@ -1,0 +1,15 @@
+[
+  {"name":"Andhra Kaara Paruppu Podi","category":"Podi Varieties","stock":20,"threshold":5},
+  {"name":"Idli Podi","category":"Podi Varieties","stock":20,"threshold":5},
+  {"name":"Karuvepillai Podi","category":"Podi Varieties","stock":20,"threshold":5},
+  {"name":"Mudakathan Podi","category":"Podi Varieties","stock":20,"threshold":5},
+  {"name":"Garam Masala","category":"Masala","stock":20,"threshold":5},
+  {"name":"Kuzhambu Milagai Podi","category":"Masala","stock":20,"threshold":5},
+  {"name":"Vathakuzhambu Mix","category":"Masala","stock":20,"threshold":5},
+  {"name":"Turmeric Podi","category":"Masala","stock":20,"threshold":5},
+  {"name":"Rasa Podi","category":"Masala","stock":20,"threshold":5},
+  {"name":"Lemon Pickle","category":"Pickle","stock":20,"threshold":5},
+  {"name":"Garlic Pickle","category":"Pickle","stock":20,"threshold":5},
+  {"name":"Thalippu Vadagam","category":"Vadagam","stock":20,"threshold":5},
+  {"name":"Health Mix","category":"Health Mix","stock":20,"threshold":5}
+]

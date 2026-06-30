@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Order – Kavis Masala</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --primary: #c0392b; --primary-dark: #96281b;
+      --green: #27ae60; --accent: #e67e22;
+      --bg: #fdf8f3; --card: #fff;
+      --text: #2c2c2c; --text-light: #666;
+      --border: #e8ddd5;
+    }
+    body { font-family:'Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg,#c0392b,#96281b);
+      padding:0 28px; height:64px;
+      display:flex; align-items:center; justify-content:space-between;
+      box-shadow:0 2px 12px rgba(0,0,0,.2);
+    }
+    .logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .logo img { width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.3); }
+    .brand-name { color:#fff; font-size:1.3rem; font-weight:700; }
+    .back-link { color:rgba(255,255,255,.85); text-decoration:none; font-size:.9rem; display:flex; align-items:center; gap:6px; padding:8px 14px; background:rgba(255,255,255,.15); border-radius:8px; transition:.2s; }
+    .back-link:hover { background:rgba(255,255,255,.25); }
+
+    /* SEARCH HERO */
+    .search-hero {
+      background: linear-gradient(135deg,#fff5eb,#ffe4cc);
+      padding:48px 24px; text-align:center;
+    }
+    .search-hero h1 { font-size:2rem; font-weight:800; color:var(--text); margin-bottom:8px; }
+    .search-hero h1 span { color:var(--primary); }
+    .search-hero p { color:var(--text-light); margin-bottom:28px; font-size:1rem; }
+
+    .track-form { display:flex; gap:10px; max-width:500px; margin:0 auto; }
+    .track-input {
+      flex:1; padding:14px 18px; border:2px solid var(--border);
+      border-radius:10px; font-size:1rem; outline:none;
+      font-family:inherit; transition:border-color .2s; text-transform:uppercase;
+    }
+    .track-input:focus { border-color:var(--primary); }
+    .track-btn {
+      padding:14px 24px; background:var(--primary); color:#fff;
+      border:none; border-radius:10px; font-size:1rem; font-weight:700;
+      cursor:pointer; transition:.2s; white-space:nowrap;
+    }
+    .track-btn:hover { background:var(--primary-dark); }
+
+    /* CONTAINER */
+    .container { max-width:680px; margin:40px auto; padding:0 24px 60px; }
+
+    /* ORDER CARD */
+    .order-card {
+      background:var(--card); border-radius:16px;
+      box-shadow:0 4px 20px rgba(0,0,0,.08);
+      border:1px solid var(--border); overflow:hidden;
+    }
+
+    .order-card-header {
+      background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+      color:#fff; padding:20px 24px;
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:gap;
+    }
+    .order-card-header h2 { font-size:1.1rem; margin-bottom:4px; }
+    .order-id-label { font-size:.8rem; opacity:.75; }
+    .order-id-val { font-size:1rem; font-weight:700; letter-spacing:.5px; }
+
+    .status-pill {
+      padding:6px 14px; border-radius:20px; font-size:.85rem; font-weight:700;
+      background:rgba(255,255,255,.2); color:#fff;
+    }
+
+    /* TIMELINE */
+    .timeline { padding:28px 24px; }
+    .timeline-title { font-size:.75rem; text-transform:uppercase; letter-spacing:.5px; color:var(--text-light); font-weight:600; margin-bottom:20px; }
+
+    .steps { display:flex; gap:0; margin-bottom:32px; }
+    .step { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+    .step:not(:last-child)::after {
+      content:''; position:absolute; top:20px; left:50%; width:100%; height:2px;
+      background:var(--border); z-index:0;
+    }
+    .step.done:not(:last-child)::after { background:var(--green); }
+    .step.active:not(:last-child)::after { background:linear-gradient(to right, var(--green) 0%, var(--border) 100%); }
+
+    .step-circle {
+      width:40px; height:40px; border-radius:50%; z-index:1;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.95rem; border:2px solid var(--border);
+      background:#fff; color:var(--text-light); transition:.3s;
+    }
+    .step.done .step-circle { background:var(--green); border-color:var(--green); color:#fff; }
+    .step.active .step-circle { background:var(--primary); border-color:var(--primary); color:#fff; animation:pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0%,100% { box-shadow:0 0 0 0 rgba(192,57,43,.4); }
+      50% { box-shadow:0 0 0 8px rgba(192,57,43,0); }
+    }
+
+    .step-label { font-size:.72rem; font-weight:600; color:var(--text-light); text-align:center; margin-top:8px; }
+    .step.done .step-label, .step.active .step-label { color:var(--text); }
+
+    /* ORDER DETAILS */
+    .details-section { border-top:1px solid var(--border); padding:20px 24px; }
+    .details-title { font-size:.75rem; text-transform:uppercase; letter-spacing:.5px; color:var(--text-light); font-weight:600; margin-bottom:14px; }
+
+    .detail-row { display:flex; gap:8px; margin-bottom:8px; font-size:.9rem; }
+    .detail-key { color:var(--text-light); min-width:90px; }
+    .detail-val { font-weight:500; }
+
+    .items-table { width:100%; border-collapse:collapse; margin-top:8px; }
+    .items-table th { text-align:left; font-size:.76rem; color:var(--text-light); padding:6px 0; border-bottom:1px solid var(--border); font-weight:600; text-transform:uppercase; }
+    .items-table td { padding:8px 0; font-size:.88rem; border-bottom:1px solid #f5f5f5; }
+    .items-table td:last-child { text-align:right; font-weight:600; color:var(--primary); }
+    .items-table tr:last-child td { border-bottom:none; }
+
+    .total-row { display:flex; justify-content:space-between; padding:14px 0 0; font-weight:700; font-size:1rem; border-top:2px solid var(--border); margin-top:8px; }
+    .total-row span:last-child { color:var(--primary); font-size:1.1rem; }
+
+    .notes-box {
+      background:#f8f9fa; border-radius:8px; padding:12px 16px;
+      border-left:3px solid var(--accent); margin-top:16px;
+      font-size:.88rem; color:var(--text-light);
+    }
+    .notes-box strong { color:var(--text); display:block; margin-bottom:4px; font-size:.8rem; text-transform:uppercase; letter-spacing:.3px; }
+
+    /* PAYMENT BADGE */
+    .payment-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:4px 10px; border-radius:20px; font-size:.78rem; font-weight:600;
+    }
+    .payment-cod { background:#fff3cd; color:#856404; }
+    .payment-upi { background:#d4edda; color:#155724; }
+    .payment-razorpay { background:#cce5ff; color:#004085; }
+
+    /* WA SHARE */
+    .share-btn {
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      width:100%; padding:12px; margin-top:16px;
+      background:linear-gradient(135deg,#25d366,#128c7e);
+      color:#fff; border:none; border-radius:8px;
+      font-size:.95rem; font-weight:600; cursor:pointer; transition:.2s;
+      text-decoration:none;
+    }
+    .share-btn:hover { opacity:.9; }
+
+    /* STATE CARDS */
+    .state-card { background:var(--card); border-radius:16px; padding:48px 24px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,.06); }
+    .state-card i { font-size:3rem; opacity:.2; margin-bottom:16px; display:block; }
+    .state-card h3 { font-size:1.1rem; color:var(--text); margin-bottom:8px; }
+    .state-card p { color:var(--text-light); font-size:.9rem; }
+    .spinner { width:36px; height:36px; border:3px solid #eee; border-top-color:var(--primary); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 16px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    @media(max-width:600px) {
+      .track-form { flex-direction:column; }
+      .step-label { font-size:.65rem; }
+      .search-hero h1 { font-size:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <a class="logo" href="/">
+    <img src="https://i.ibb.co/8nBdKdyy/Screenshot-2026-05-04-195040.png" alt="Logo">
+    <span class="brand-name">Kavis Masala</span>
+  </a>
+  <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Back to Store</a>
+</header>
+
+<div class="search-hero">
+  <h1>Track Your <span>Order</span></h1>
+  <p>Enter your Order ID to see live delivery status</p>
+  <div class="track-form">
+    <input class="track-input" type="text" id="orderIdInput" placeholder="e.g. KM1782743333993" maxlength="30">
+    <button class="track-btn" onclick="trackOrder()"><i class="fas fa-search"></i> Track</button>
+  </div>
+</div>
+
+<div class="container" id="resultContainer"></div>
+
+<script>
+const STATUSES = ["Pending","Confirmed","Packed","Shipped","Delivered"];
+const STATUS_ICONS = {
+  Pending:"fa-clock", Confirmed:"fa-thumbs-up", Packed:"fa-box",
+  Shipped:"fa-truck", Delivered:"fa-check-circle", Cancelled:"fa-times-circle"
+};
+
+function getStepIndex(status) { return STATUSES.indexOf(status); }
+
+async function trackOrder() {
+  const input = document.getElementById('orderIdInput').value.trim().toUpperCase();
+  if (!input) return;
+  if (!input.startsWith('KM') || input.length < 10) {
+    showState('error','Invalid Order ID','Order IDs start with KM followed by numbers (e.g. KM1782743333993).');
+    return;
+  }
+
+  showState('loading');
+  try {
+    const res = await fetch(`/api/orders/${input}`);
+    if (!res.ok) {
+      showState('not-found','Order Not Found',`No order found with ID <strong>${input}</strong>. Please check and try again.`);
+      return;
+    }
+    const { order } = await res.json();
+    renderOrder(order);
+  } catch(err) {
+    showState('error','Connection Error','Could not reach the server. Please try again.');
+  }
+}
+
+function showState(type, title, desc) {
+  const icons = { loading:'', error:'fa-exclamation-circle', 'not-found':'fa-search' };
+  if (type === 'loading') {
+    document.getElementById('resultContainer').innerHTML = `<div class="state-card"><div class="spinner"></div><h3>Tracking your order...</h3></div>`;
+    return;
+  }
+  document.getElementById('resultContainer').innerHTML = `
+    <div class="state-card">
+      <i class="fas ${icons[type]}"></i>
+      <h3>${title}</h3>
+      <p>${desc || ''}</p>
+    </div>`;
+}
+
+function renderOrder(order) {
+  const isCancelled = order.status === 'Cancelled';
+  const stepIdx = getStepIndex(order.status);
+  const date = new Date(order.createdAt);
+  const dateStr = date.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  const stepsHtml = STATUSES.map((s, i) => {
+    let cls = '';
+    if (isCancelled) cls = '';
+    else if (i < stepIdx) cls = 'done';
+    else if (i === stepIdx) cls = 'active';
+    const icon = STATUS_ICONS[s] || 'fa-circle';
+    return `<div class="step ${cls}">
+      <div class="step-circle"><i class="fas ${icon}"></i></div>
+      <div class="step-label">${s}</div>
+    </div>`;
+  }).join('');
+
+  const itemsRows = (order.items||[]).map(i =>
+    `<tr><td>${i.name}</td><td style="color:#666;font-size:.82rem;">×${i.qty}</td><td>₹${(i.price*i.qty).toLocaleString('en-IN')}</td></tr>`
+  ).join('');
+
+  const pmClass = `payment-${(order.paymentMethod||'cod').toLowerCase().replace(/\s/g,'')}`;
+  const pmLabel = order.paymentMethod || 'COD';
+
+  const notesHtml = order.notes ? `<div class="notes-box"><strong><i class="fas fa-sticky-note"></i> Delivery Note</strong>${order.notes}</div>` : '';
+
+  const waMsg = encodeURIComponent(
+    `Hello! My order *${order.orderId}* (${order.status}) placed on ${dateStr}.\nItems: ${(order.items||[]).map(i=>`${i.name} x${i.qty}`).join(', ')}\nTotal: ₹${order.total}`
+  );
+
+  document.getElementById('resultContainer').innerHTML = `
+    <div class="order-card">
+      <div class="order-card-header">
+        <div>
+          <div class="order-id-label">Order ID</div>
+          <div class="order-id-val">${order.orderId}</div>
+          <div style="font-size:.8rem;margin-top:4px;opacity:.75;">${dateStr}</div>
+        </div>
+        <div class="status-pill"><i class="fas ${STATUS_ICONS[order.status]||'fa-circle'}" style="margin-right:5px"></i>${order.status}</div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-title"><i class="fas fa-map-marker-alt" style="margin-right:5px;color:var(--primary)"></i>Delivery Status</div>
+        ${isCancelled
+          ? `<div style="text-align:center;padding:16px 0;color:#e74c3c;font-weight:600;"><i class="fas fa-times-circle" style="font-size:2rem;display:block;margin-bottom:8px"></i>This order has been cancelled.</div>`
+          : `<div class="steps">${stepsHtml}</div>`}
+      </div>
+
+      <div class="details-section">
+        <div class="details-title"><i class="fas fa-user" style="margin-right:5px;color:var(--primary)"></i>Customer Details</div>
+        <div class="detail-row"><span class="detail-key">Name</span><span class="detail-val">${order.customerName}</span></div>
+        <div class="detail-row"><span class="detail-key">Phone</span><span class="detail-val">${order.phone}</span></div>
+        <div class="detail-row"><span class="detail-key">Address</span><span class="detail-val">${order.address}</span></div>
+        <div class="detail-row"><span class="detail-key">Payment</span>
+          <span class="detail-val"><span class="payment-badge ${pmClass}"><i class="fas fa-wallet"></i>${pmLabel}</span></span>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <div class="details-title"><i class="fas fa-box-open" style="margin-right:5px;color:var(--primary)"></i>Order Items</div>
+        <table class="items-table">
+          <thead><tr><th>Product</th><th>Qty</th><th style="text-align:right">Amount</th></tr></thead>
+          <tbody>${itemsRows}</tbody>
+        </table>
+        <div class="total-row"><span>Total</span><span>₹${(order.total||0).toLocaleString('en-IN')}</span></div>
+        ${notesHtml}
+      </div>
+
+      <div style="padding:0 24px 24px">
+        <a href="https://wa.me/919790060710?text=${waMsg}" target="_blank" class="share-btn">
+          <i class="fab fa-whatsapp"></i> Contact Shop on WhatsApp
+        </a>
+      </div>
+    </div>`;
+}
+
+// Auto-track from URL param
+const params = new URLSearchParams(window.location.search);
+const qId = params.get('id');
+if (qId) {
+  document.getElementById('orderIdInput').value = qId;
+  trackOrder();
+}
+
+document.getElementById('orderIdInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') trackOrder();
+});
+</script>
+</body>
+</html>
